@@ -161,6 +161,7 @@ QHttpServerRequest::Method RHttpMessage::findMethodForAction(const QString &acti
              actionKey == RCloudAction::Action::FileUpdateTags::key ||
              actionKey == RCloudAction::Action::Process::key ||
              actionKey == RCloudAction::Action::UserUpdate::key ||
+             actionKey == RCloudAction::Action::IpFilterUpdate::key ||
              actionKey == RCloudAction::Action::ActionUpdateAccessOwner::key ||
              actionKey == RCloudAction::Action::ActionUpdateAccessMode::key ||
              actionKey == RCloudAction::Action::ProcessUpdateAccessOwner::key ||

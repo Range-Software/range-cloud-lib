@@ -13,12 +13,16 @@
 #include <QTimer>
 #include <QDateTime>
 
+#include <memory>
+
 #include "rcl_auth_token_validator.h"
+#include "rcl_http_access_filter.h"
 #include "rcl_http_message.h"
 #include "rcl_http_server_settings.h"
 
 class QHttpServer;
 class RHttpServerHandler;
+class RFilteredSslServer;
 
 class RHttpServer : public QObject
 {
@@ -43,7 +47,7 @@ class RHttpServer : public QObject
         //! Server settings.
         RHttpServerSettings httpServerSettings;
         //! Pointer to SSL server.
-        QSslServer *pSslServer;
+        RFilteredSslServer *pSslServer;
         //! Pointer to HTTP server.
         QHttpServer *pHttpServer;
         //! Map of server handlers.
@@ -67,6 +71,10 @@ class RHttpServer : public QObject
 
         //! Set authentication token validator.
         void setAuthTokenValidator(RAuthTokenValidator *pAuthTokenValidator);
+
+        //! Set IP access filter applied to incoming connections before the TLS handshake.
+        //! The same filter object can be shared by several servers. Null filter allows all connections.
+        void setAccessFilter(const std::shared_ptr<const RHttpAccessFilter> &accessFilter);
 
         //! Start service.
         void start();

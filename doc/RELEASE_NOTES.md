@@ -1,3 +1,28 @@
+## Version 1.4.0
+
+### Improvements
+
+- New class `RHttpAccessFilter` filters incoming connections by IP address. It
+  holds a whitelist and a blacklist of addresses or CIDR subnets (IPv4 and
+  IPv6) and a mode: `BlockBlacklisted` allows every address except blacklisted
+  ones, `AllowWhitelistedOnly` allows only whitelisted ones. A whitelisted
+  address is always allowed and a blacklisted one is always blocked, in both
+  modes. IPv4 addresses mapped to IPv6 (`::ffff:a.b.c.d`) are matched as IPv4.
+  Invalid entries throw `RError::InvalidInput` and leave the filter unchanged.
+  The class is thread-safe
+- `RHttpServer::setAccessFilter()` applies a filter to incoming connections.
+  A refused connection is closed right after it is accepted, before the TLS
+  handshake, and logged. Several servers can share one filter object, so the
+  same rules apply on every port
+- `RHttpAccessFilter::updated()` returns a copy with the rules from a Json
+  object (`mode`, `whitelist`, `blacklist`) replaced, and `toJson()` returns
+  the rules in the same form. Assigning one filter to another replaces all
+  rules at once, so a shared filter can be changed while servers use it
+- New actions `ip-filter-info` (GET) and `ip-filter-update` (POST) with
+  `RCloudToolAction::requestIpFilterInfo()` / `requestIpFilterUpdate()` and
+  `RCloudClient::requestIpFilterInfo()` / `requestIpFilterUpdate()`; results
+  are delivered by the `RCloudClient::ipFilterAvailable()` signal
+
 ## Version 1.3.1
 
 ### Bug fixes

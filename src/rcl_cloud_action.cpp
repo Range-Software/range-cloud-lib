@@ -58,6 +58,10 @@ const QString RCloudAction::Action::Stop::description = "Stop the cloud server";
 
 const QString RCloudAction::Action::Statistics::key = "statistics";
 const QString RCloudAction::Action::Statistics::description = "Cloud server statistics";
+const QString RCloudAction::Action::IpFilterInfo::key = "ip-filter-info";
+const QString RCloudAction::Action::IpFilterInfo::description = "Show IP filter mode, whitelist and blacklist";
+const QString RCloudAction::Action::IpFilterUpdate::key = "ip-filter-update";
+const QString RCloudAction::Action::IpFilterUpdate::description = "Update IP filter mode, whitelist or blacklist";
 
 const QString RCloudAction::Action::Process::key = "process";
 const QString RCloudAction::Action::Process::description = "Start process";
@@ -251,6 +255,8 @@ QMap<QString, QString> RCloudAction::getActionMap()
     actionMap.insert(Action::FileRemove::key,Action::FileRemove::description);
     actionMap.insert(Action::Stop::key,Action::Stop::description);
     actionMap.insert(Action::Statistics::key,Action::Statistics::description);
+    actionMap.insert(Action::IpFilterInfo::key,Action::IpFilterInfo::description);
+    actionMap.insert(Action::IpFilterUpdate::key,Action::IpFilterUpdate::description);
     actionMap.insert(Action::Process::key,Action::Process::description);
     actionMap.insert(Action::ListUsers::key,Action::ListUsers::description);
     actionMap.insert(Action::UserInfo::key,Action::UserInfo::description);

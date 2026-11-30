@@ -106,6 +106,8 @@ void RCloudToolAction::perform()
         case FileRemove:
         case Stop:
         case Statistics:
+        case IpFilterInfo:
+        case IpFilterUpdate:
         case Process:
         case ListUsers:
         case UserInfo:
@@ -394,6 +396,25 @@ QSharedPointer<RCloudToolAction> RCloudToolAction::requestStatistics(RHttpClient
 QString RCloudToolAction::processStatisticsResponse(const QByteArray &data)
 {
     return QString(data);
+}
+
+QSharedPointer<RCloudToolAction> RCloudToolAction::requestIpFilterInfo(RHttpClient *httpClient, const QString &authUser, const QString &authToken)
+{
+    RCloudToolAction *toolAction = new RCloudToolAction(IpFilterInfo,httpClient);
+    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::IpFilterInfo::key,QString(),QUuid(),QByteArray()));
+    return QSharedPointer<RCloudToolAction>(toolAction);
+}
+
+QSharedPointer<RCloudToolAction> RCloudToolAction::requestIpFilterUpdate(RHttpClient *httpClient, const QJsonObject &ipFilterJson, const QString &authUser, const QString &authToken)
+{
+    RCloudToolAction *toolAction = new RCloudToolAction(IpFilterUpdate,httpClient);
+    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::IpFilterUpdate::key,QString(),QUuid(),QJsonDocument(ipFilterJson).toJson()));
+    return QSharedPointer<RCloudToolAction>(toolAction);
+}
+
+QJsonObject RCloudToolAction::processIpFilterResponse(const QByteArray &data)
+{
+    return QJsonDocument::fromJson(data).object();
 }
 
 QSharedPointer<RCloudToolAction> RCloudToolAction::requestProcess(RHttpClient *httpClient, const RCloudProcessRequest &processRequest, const QString &authUser, const QString &authToken)

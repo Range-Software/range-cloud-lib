@@ -15,6 +15,14 @@
 #include <QDeadlineTimer>
 #include <memory>
 
+#ifdef Q_OS_WIN
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#else
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
+
 #include "rcl_cloud_action.h"
 #include "rcl_http_server.h"
 #include <rbl_logger.h>
@@ -98,6 +106,73 @@ class RHttpServerHandler
 
 };
 
+//! SSL server which refuses connections rejected by the IP access filter before the TLS handshake starts.
+class RFilteredSslServer : public QSslServer
+{
+    private:
+
+        //! Service name used in log messages.
+        QString serviceName;
+        //! IP access filter (may be null = allow all).
+        std::shared_ptr<const RHttpAccessFilter> accessFilter;
+
+    public:
+
+        explicit RFilteredSslServer(const QString &serviceName, QObject *parent = nullptr)
+            : QSslServer{parent}
+            , serviceName{serviceName}
+        {
+
+        }
+
+        void setAccessFilter(const std::shared_ptr<const RHttpAccessFilter> &accessFilter)
+        {
+            this->accessFilter = accessFilter;
+        }
+
+    protected:
+
+        void incomingConnection(qintptr socketDescriptor) override
+        {
+            if (this->accessFilter)
+            {
+                QHostAddress address = RFilteredSslServer::findPeerAddress(socketDescriptor);
+                if (!this->accessFilter->isAllowed(address))
+                {
+                    RLogger::info("[%s] Connection from \"%s\" refused by IP filter.\n",
+                                  this->serviceName.toUtf8().constData(),
+                                  address.isNull() ? "unknown" : RHttpAccessFilter::normalizeAddress(address).toString().toUtf8().constData());
+#ifdef Q_OS_WIN
+                    ::closesocket(SOCKET(socketDescriptor));
+#else
+                    ::close(int(socketDescriptor));
+#endif
+                    return;
+                }
+            }
+            QSslServer::incomingConnection(socketDescriptor);
+        }
+
+    private:
+
+        static QHostAddress findPeerAddress(qintptr socketDescriptor)
+        {
+            sockaddr_storage storage{};
+#ifdef Q_OS_WIN
+            int length = int(sizeof(storage));
+            if (::getpeername(SOCKET(socketDescriptor),reinterpret_cast<sockaddr*>(&storage),&length) != 0)
+#else
+            socklen_t length = socklen_t(sizeof(storage));
+            if (::getpeername(int(socketDescriptor),reinterpret_cast<sockaddr*>(&storage),&length) != 0)
+#endif
+            {
+                return QHostAddress();
+            }
+            return QHostAddress(reinterpret_cast<const sockaddr*>(&storage));
+        }
+
+};
+
 RHttpServer::RHttpServer(Type type, const RHttpServerSettings &httpServerSettings, QObject *parent)
     : QObject{parent}
     , type{type}
@@ -123,7 +198,7 @@ RHttpServer::RHttpServer(Type type, const RHttpServerSettings &httpServerSetting
     this->requestThreadPool.setMaxThreadCount(int(this->httpServerSettings.getMaxRequestThreads()));
     this->requestThreadPool.setObjectName(this->getServiceName() + "Requests");
 
-    this->pSslServer = new QSslServer(this);
+    this->pSslServer = new RFilteredSslServer(this->getServiceName(),this);
     this->pHttpServer = new QHttpServer(this);
 
     QHttpServerConfiguration httpServerConfiguration = this->pHttpServer->configuration();
@@ -151,6 +226,11 @@ RHttpServer::RHttpServer(Type type, const RHttpServerSettings &httpServerSetting
 void RHttpServer::setAuthTokenValidator(RAuthTokenValidator *pAuthTokenValidator)
 {
     this->pAuthTokenValidator = pAuthTokenValidator;
+}
+
+void RHttpServer::setAccessFilter(const std::shared_ptr<const RHttpAccessFilter> &accessFilter)
+{
+    this->pSslServer->setAccessFilter(accessFilter);
 }
 
 void RHttpServer::start()

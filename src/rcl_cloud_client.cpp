@@ -218,6 +218,18 @@ RToolTask *RCloudClient::requestStatistics(const QString &authUser, const QStrin
     R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestStatistics(new RHttpClient(this->type,this->httpClientSettings,this),authUser,authToken)));
 }
 
+RToolTask *RCloudClient::requestIpFilterInfo(const QString &authUser, const QString &authToken)
+{
+    R_LOG_TRACE_IN;
+    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestIpFilterInfo(new RHttpClient(this->type,this->httpClientSettings,this),authUser,authToken)));
+}
+
+RToolTask *RCloudClient::requestIpFilterUpdate(const QJsonObject &ipFilterJson, const QString &authUser, const QString &authToken)
+{
+    R_LOG_TRACE_IN;
+    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestIpFilterUpdate(new RHttpClient(this->type,this->httpClientSettings,this),ipFilterJson,authUser,authToken)));
+}
+
 RToolTask *RCloudClient::requestListProcesses(const QString &authUser, const QString &authToken)
 {
     R_LOG_TRACE_IN;
@@ -489,6 +501,12 @@ void RCloudClient::onActionFinished(const QSharedPointer<RToolAction> &action)
         case RCloudToolAction::Statistics:
         {
             emit this->statisticsAvailable(RCloudToolAction::processStatisticsResponse(responseMessage.getBody()));
+            break;
+        }
+        case RCloudToolAction::IpFilterInfo:
+        case RCloudToolAction::IpFilterUpdate:
+        {
+            emit this->ipFilterAvailable(RCloudToolAction::processIpFilterResponse(responseMessage.getBody()));
             break;
         }
         default:

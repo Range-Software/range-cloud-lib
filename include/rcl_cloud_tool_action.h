@@ -1,6 +1,7 @@
 #ifndef RCL_CLOUD_TOOL_ACTION_H
 #define RCL_CLOUD_TOOL_ACTION_H
 
+#include <QJsonObject>
 #include <QSharedPointer>
 
 #include <rbl_tool_action.h>
@@ -41,6 +42,8 @@ class RCloudToolAction : public RToolAction
             FileRemove,
             Stop,
             Statistics,
+            IpFilterInfo,
+            IpFilterUpdate,
             Process,
             ListUsers,
             UserInfo,
@@ -189,6 +192,16 @@ class RCloudToolAction : public RToolAction
 
         //! Process statistics response.
         static QString processStatisticsResponse(const QByteArray &data);
+
+        //! Set action IP filter info request.
+        static QSharedPointer<RCloudToolAction> requestIpFilterInfo(RHttpClient *httpClient, const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Set action IP filter update request.
+        //! Json may contain "mode", "whitelist" and "blacklist"; keys which are not present are kept.
+        static QSharedPointer<RCloudToolAction> requestIpFilterUpdate(RHttpClient *httpClient, const QJsonObject &ipFilterJson, const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Process IP filter info or update response.
+        static QJsonObject processIpFilterResponse(const QByteArray &data);
 
         //! Set action requestProcess.
         static QSharedPointer<RCloudToolAction> requestProcess(RHttpClient *httpClient, const RCloudProcessRequest &processRequest, const QString &authUser = QString(), const QString &authToken = QString());

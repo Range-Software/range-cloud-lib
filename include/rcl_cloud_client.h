@@ -121,6 +121,12 @@ class RCloudClient : public QObject
         //! Submit statistics request.
         RToolTask *requestStatistics(const QString &authUser = QString(), const QString &authToken = QString());
 
+        //! Submit IP filter info request.
+        RToolTask *requestIpFilterInfo(const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Submit IP filter update request.
+        RToolTask *requestIpFilterUpdate(const QJsonObject &ipFilterJson, const QString &authUser = QString(), const QString &authToken = QString());
+
         //! Submit list processes request.
         RToolTask *requestListProcesses(const QString &authUser = QString(), const QString &authToken = QString());
 
@@ -301,6 +307,9 @@ class RCloudClient : public QObject
 
         //! File was downloaded.
         void statisticsAvailable(QString statistics);
+
+        //! IP filter rules are available (after info or update request).
+        void ipFilterAvailable(QJsonObject ipFilterJson);
 
 };
 

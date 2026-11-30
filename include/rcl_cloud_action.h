@@ -121,6 +121,16 @@ class RCloudAction
                 static const QString key;
                 static const QString description;
             };
+            struct IpFilterInfo
+            {
+                static const QString key;
+                static const QString description;
+            };
+            struct IpFilterUpdate
+            {
+                static const QString key;
+                static const QString description;
+            };
             struct Process
             {
                 static const QString key;
