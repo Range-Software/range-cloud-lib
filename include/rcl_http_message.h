@@ -87,6 +87,12 @@ class RHttpMessage : public RNetworkMessage
         //! Convert HTTP status code to Error type.
         static RError::Type statusCodeToErrorType(QHttpServerResponse::StatusCode statusCode);
 
+        //! Return copy of url query with authentication token value hidden (safe for logging).
+        static QUrlQuery hideAuthToken(const QUrlQuery &urlQuery);
+
+        //! Return copy of url with authentication token value hidden (safe for logging).
+        static QUrl hideAuthToken(const QUrl &url);
+
 };
 
 #endif // RCL_HTTP_MESSAGE_H

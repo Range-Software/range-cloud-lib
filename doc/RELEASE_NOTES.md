@@ -1,3 +1,16 @@
+## Version 1.4.1
+
+### Bug fixes
+
+- Authentication tokens were written to the log in plain text. `RHttpServer`
+  logged the full URL of every request on the public port at info level,
+  including the `auth-token` query parameter; `RHttpClient` logged the request
+  URL the same way, and `RHttpMessage::print()` / `RNetworkMessage::print()`
+  (called by `RCloudToolAction` at debug level) logged the url query and the
+  token. The token value is now replaced by `<hidden>` in all of them
+- New static functions `RHttpMessage::hideAuthToken()` return a copy of a
+  `QUrl` or `QUrlQuery` with the `auth-token` value hidden, for safe logging
+
 ## Version 1.4.0
 
 ### Improvements

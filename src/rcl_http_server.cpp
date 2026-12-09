@@ -556,7 +556,7 @@ void RHttpServer::buildApiRoutes()
         RLogger::info("[%s] Request: user = \"%s\" url = \"%s\"\n",
                       this->getServiceName().toUtf8().constData(),
                       commonName.toUtf8().constData(),
-                      request.url().toString().toUtf8().constData());
+                      RHttpMessage::hideAuthToken(request.url()).toString().toUtf8().constData());
         responder.sendResponse(QHttpServerResponse("Not found"));
     });
 
@@ -606,7 +606,7 @@ void RHttpServer::buildApiRoute(const QString &actionKey)
                       this->getServiceName().toUtf8().constData(),
                       userName.toUtf8().constData(),
                       fromAddress.toUtf8().constData(),
-                      request.url().toDisplayString().toUtf8().constData());
+                      RHttpMessage::hideAuthToken(request.url()).toDisplayString().toUtf8().constData());
 
         return QtConcurrent::run(&this->requestThreadPool,[=, this](const QByteArray body) {
             return this->processRequest(actionKey,userName,fromAddress,resourceName,id,body);

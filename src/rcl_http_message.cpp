@@ -127,7 +127,7 @@ void RHttpMessage::print(bool printBody) const
     RLogger::info("to: \"%s\"\n",this->to.toUtf8().constData());
     RLogger::info("reply-to: \"%s\"\n",this->replyTo.toUtf8().constData());
     RLogger::info("http-method: \"%s\"\n",RHttpMessage::httpMethodToString(this->method).toUtf8().constData());
-    RLogger::info("url-query: \"%s\"\n",this->urlQuery.toString().toUtf8().constData());
+    RLogger::info("url-query: \"%s\"\n",RHttpMessage::hideAuthToken(this->urlQuery).toString().toUtf8().constData());
     RLogger::info("properties:\n");
     for (QMap<QString, QString>::const_iterator iter=this->properties.cbegin();iter!=this->properties.cend();++iter)
     {
@@ -242,4 +242,36 @@ RError::Type RHttpMessage::statusCodeToErrorType(QHttpServerResponse::StatusCode
         default:
             return RError::Unknown;
     }
+}
+
+QUrlQuery RHttpMessage::hideAuthToken(const QUrlQuery &urlQuery)
+{
+    if (!urlQuery.hasQueryItem(RCloudAction::Auth::Token::key))
+    {
+        return urlQuery;
+    }
+
+    QUrlQuery hiddenQuery(urlQuery);
+    QList<QPair<QString,QString>> queryItems = hiddenQuery.queryItems(QUrl::FullyEncoded);
+    for (QPair<QString,QString> &item : queryItems)
+    {
+        if (item.first == RCloudAction::Auth::Token::key)
+        {
+            item.second = "<hidden>";
+        }
+    }
+    hiddenQuery.setQueryItems(queryItems);
+    return hiddenQuery;
+}
+
+QUrl RHttpMessage::hideAuthToken(const QUrl &url)
+{
+    if (!url.hasQuery())
+    {
+        return url;
+    }
+
+    QUrl hiddenUrl(url);
+    hiddenUrl.setQuery(RHttpMessage::hideAuthToken(QUrlQuery(url)));
+    return hiddenUrl;
 }

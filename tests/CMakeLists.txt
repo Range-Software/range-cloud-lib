@@ -14,6 +14,7 @@ set(range_cloud_lib_tests
     tst_auth_token
     tst_http_client
     tst_http_access_filter
+    tst_http_message
 )
 
 if(APPLE AND RANGE_NATIVE_KEY_TOOL)

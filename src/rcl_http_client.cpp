@@ -508,7 +508,7 @@ void RHttpClient::onRequestAvailable(const RHttpMessage &httpMessageRequest)
     QUrl url(urlString);
     url.setQuery(httpMessageRequest.getUrlQuery());
 
-    RLogger::info("Request url = \"%s\"\n",url.toDisplayString().toUtf8().constData());
+    RLogger::info("Request url = \"%s\"\n",RHttpMessage::hideAuthToken(url).toDisplayString().toUtf8().constData());
 
     QNetworkRequest networkRequest(url);
     networkRequest.setHeader(QNetworkRequest::UserAgentHeader, RVendor::name() + "/" + RVendor::version().toString());

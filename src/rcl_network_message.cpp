@@ -237,7 +237,9 @@ void RNetworkMessage::print(bool printBody) const
 {
     RLogger::indent();
     RLogger::info("owner: \"%s\"\n",this->owner.toUtf8().constData());
-    RLogger::info("auth-token: \"%s\"\n",this->authToken.toUtf8().constData());
+    // Never log the token itself: a valid one would be usable by anyone
+    // with read access to the log.
+    RLogger::info("auth-token: %s\n",this->authToken.isEmpty() ? "<empty>" : "<hidden>");
     RLogger::info("handler-id: \"%s\"\n",this->handlerId.toString(QUuid::WithoutBraces).toUtf8().constData());
     RLogger::info("message-id: \"%s\"\n",this->messageId.toString(QUuid::WithoutBraces).toUtf8().constData());
     RLogger::info("correlation-id: \"%s\"\n",this->correlationId.toString(QUuid::WithoutBraces).toUtf8().constData());
