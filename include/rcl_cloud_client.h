@@ -76,6 +76,9 @@ class RCloudClient : public QObject
         //! Submit file remove request.
         RToolTask *requestFileRemove(const QUuid &fileId, const QString &authUser = QString(), const QString &authToken = QString());
 
+        //! Submit file audit request (null file id / empty user name mean no filter).
+        RToolTask *requestFileAudit(const QUuid &fileId, const QString &userName, const QJsonObject &filterJson, const QString &authUser = QString(), const QString &authToken = QString());
+
         //! Submit list users request.
         RToolTask *requestListUsers(const QString &authUser = QString(), const QString &authToken = QString());
 
@@ -305,11 +308,14 @@ class RCloudClient : public QObject
         //! AI query result is available. Response is either still pending or completed.
         void aiQueryResultAvailable(RCloudAIQueryResponse aiQueryResponse);
 
-        //! File was downloaded.
+        //! Statistics are available.
         void statisticsAvailable(QString statistics);
 
         //! IP filter rules are available (after info or update request).
         void ipFilterAvailable(QJsonObject ipFilterJson);
+
+        //! File audit is available.
+        void fileAuditAvailable(QJsonObject fileAuditJson);
 
 };
 

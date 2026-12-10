@@ -1,3 +1,20 @@
+## Version 1.5.0
+
+### Improvements
+
+- New action `file-audit` (POST) returns the history of file store operations
+  (who uploaded, downloaded, updated or removed which file). Optional
+  `resource-id` and `resource-name` filter by file id and user name; the body
+  may hold a Json object with `from`, `to` (ISO 8601 date-time), `action` and
+  `limit`. Added `RCloudToolAction::requestFileAudit()` /
+  `processFileAuditResponse()` and `RCloudClient::requestFileAudit()`; results
+  are delivered by the `RCloudClient::fileAuditAvailable()` signal
+
+### Bug fixes
+
+- Corrected the description of the `RCloudClient::statisticsAvailable()`
+  signal, which said "File was downloaded"
+
 ## Version 1.4.1
 
 ### Bug fixes

@@ -111,6 +111,11 @@ class RCloudAction
                 static const QString key;
                 static const QString description;
             };
+            struct FileAudit
+            {
+                static const QString key;
+                static const QString description;
+            };
             struct Stop
             {
                 static const QString key;

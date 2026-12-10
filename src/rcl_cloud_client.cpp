@@ -128,6 +128,12 @@ RToolTask *RCloudClient::requestFileRemove(const QUuid &fileId, const QString &a
     R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestFileRemove(new RHttpClient(this->type,this->httpClientSettings,this),fileId,authUser,authToken)));
 }
 
+RToolTask *RCloudClient::requestFileAudit(const QUuid &fileId, const QString &userName, const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    R_LOG_TRACE_IN;
+    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestFileAudit(new RHttpClient(this->type,this->httpClientSettings,this),fileId,userName,filterJson,authUser,authToken)));
+}
+
 RToolTask *RCloudClient::requestListUsers(const QString &authUser, const QString &authToken)
 {
     R_LOG_TRACE_IN;
@@ -507,6 +513,11 @@ void RCloudClient::onActionFinished(const QSharedPointer<RToolAction> &action)
         case RCloudToolAction::IpFilterUpdate:
         {
             emit this->ipFilterAvailable(RCloudToolAction::processIpFilterResponse(responseMessage.getBody()));
+            break;
+        }
+        case RCloudToolAction::FileAudit:
+        {
+            emit this->fileAuditAvailable(RCloudToolAction::processFileAuditResponse(responseMessage.getBody()));
             break;
         }
         default:

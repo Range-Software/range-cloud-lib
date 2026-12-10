@@ -53,6 +53,9 @@ const QString RCloudAction::Action::FileDownload::description = "Download file f
 const QString RCloudAction::Action::FileRemove::key = "file-remove";
 const QString RCloudAction::Action::FileRemove::description = "Remove file from the cloud server";
 
+const QString RCloudAction::Action::FileAudit::key = "file-audit";
+const QString RCloudAction::Action::FileAudit::description = "Show who uploaded, downloaded, updated or removed files (optional --resource-id, --resource-name, --json-content filter)";
+
 const QString RCloudAction::Action::Stop::key = "stop";
 const QString RCloudAction::Action::Stop::description = "Stop the cloud server";
 
@@ -253,6 +256,7 @@ QMap<QString, QString> RCloudAction::getActionMap()
     actionMap.insert(Action::FileUpdateTags::key,Action::FileUpdateTags::description);
     actionMap.insert(Action::FileDownload::key,Action::FileDownload::description);
     actionMap.insert(Action::FileRemove::key,Action::FileRemove::description);
+    actionMap.insert(Action::FileAudit::key,Action::FileAudit::description);
     actionMap.insert(Action::Stop::key,Action::Stop::description);
     actionMap.insert(Action::Statistics::key,Action::Statistics::description);
     actionMap.insert(Action::IpFilterInfo::key,Action::IpFilterInfo::description);

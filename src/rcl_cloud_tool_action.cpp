@@ -131,6 +131,7 @@ void RCloudToolAction::perform()
         case SubmitReport:
         case AIQuery:
         case AIQueryResult:
+        case FileAudit:
         {
             if (this->httpClient)
             {
@@ -377,6 +378,19 @@ QSharedPointer<RCloudToolAction> RCloudToolAction::requestFileRemove(RHttpClient
 RFileInfo RCloudToolAction::processFileRemoveResponse(const QByteArray &data)
 {
     return RFileInfo::fromJson(QJsonDocument::fromJson(data).object());
+}
+
+QSharedPointer<RCloudToolAction> RCloudToolAction::requestFileAudit(RHttpClient *httpClient, const QUuid &fileId, const QString &userName, const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    RCloudToolAction *toolAction = new RCloudToolAction(FileAudit,httpClient);
+    QByteArray data = filterJson.isEmpty() ? QByteArray() : QJsonDocument(filterJson).toJson(QJsonDocument::Compact);
+    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::FileAudit::key,userName,fileId,data));
+    return QSharedPointer<RCloudToolAction>(toolAction);
+}
+
+QJsonObject RCloudToolAction::processFileAuditResponse(const QByteArray &data)
+{
+    return QJsonDocument::fromJson(data).object();
 }
 
 QSharedPointer<RCloudToolAction> RCloudToolAction::requestStop(RHttpClient *httpClient, const QString &authUser, const QString &authToken)

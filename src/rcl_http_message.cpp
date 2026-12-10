@@ -167,7 +167,8 @@ QHttpServerRequest::Method RHttpMessage::findMethodForAction(const QString &acti
              actionKey == RCloudAction::Action::ProcessUpdateAccessOwner::key ||
              actionKey == RCloudAction::Action::ProcessUpdateAccessMode::key ||
              actionKey == RCloudAction::Action::SubmitReport::key ||
-             actionKey == RCloudAction::Action::AIQuery::key)
+             actionKey == RCloudAction::Action::AIQuery::key ||
+             actionKey == RCloudAction::Action::FileAudit::key)
     {
         return QHttpServerRequest::Method::Post;
     }

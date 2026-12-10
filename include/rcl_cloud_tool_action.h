@@ -67,6 +67,7 @@ class RCloudToolAction : public RToolAction
             SubmitReport,
             AIQuery,
             AIQueryResult,
+            FileAudit,
             NTypes
         };
 
@@ -183,6 +184,14 @@ class RCloudToolAction : public RToolAction
 
         //! Process file remove response.
         static RFileInfo processFileRemoveResponse(const QByteArray &data);
+
+        //! Set action file audit request.
+        //! Events are filtered by file id (if not null), user name (if not empty) and
+        //! filter Json which may contain "from", "to" (ISO date-time), "action" and "limit".
+        static QSharedPointer<RCloudToolAction> requestFileAudit(RHttpClient *httpClient, const QUuid &fileId, const QString &userName, const QJsonObject &filterJson, const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Process file audit response.
+        static QJsonObject processFileAuditResponse(const QByteArray &data);
 
         //! Set action requestStop.
         static QSharedPointer<RCloudToolAction> requestStop(RHttpClient *httpClient, const QString &authUser = QString(), const QString &authToken = QString());
