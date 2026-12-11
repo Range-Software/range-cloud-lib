@@ -19,6 +19,7 @@
 #include "rcl_http_access_filter.h"
 #include "rcl_http_message.h"
 #include "rcl_http_server_settings.h"
+#include "rcl_tls_revocation_list.h"
 
 class QHttpServer;
 class RHttpServerHandler;
@@ -58,6 +59,8 @@ class RHttpServer : public QObject
         QTimer *pCleanupTimer;
         //! Authentication token validator.
         RAuthTokenValidator *pAuthTokenValidator;
+        //! Revoked client certificates (private server only; may be null = none revoked).
+        std::shared_ptr<const RTlsRevocationList> revocationList;
         //! Set by stop(); no new request handlers are accepted afterwards (guarded by syncMutex).
         bool stopping;
         //! Threads processing requests. Kept separate from the global pool so
@@ -75,6 +78,10 @@ class RHttpServer : public QObject
         //! Set IP access filter applied to incoming connections before the TLS handshake.
         //! The same filter object can be shared by several servers. Null filter allows all connections.
         void setAccessFilter(const std::shared_ptr<const RHttpAccessFilter> &accessFilter);
+
+        //! Set list of revoked client certificates. Requests on the private server made with a revoked
+        //! client certificate are refused. Must be called before start(). Null list revokes nothing.
+        void setRevocationList(const std::shared_ptr<const RTlsRevocationList> &revocationList);
 
         //! Start service.
         void start();

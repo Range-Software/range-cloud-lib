@@ -9,6 +9,17 @@
   `limit`. Added `RCloudToolAction::requestFileAudit()` /
   `processFileAuditResponse()` and `RCloudClient::requestFileAudit()`; results
   are delivered by the `RCloudClient::fileAuditAvailable()` signal
+- New class `RTlsRevocationList` holds the serial numbers of revoked
+  certificates, read from an OpenSSL CA database (`index.txt`, as kept by
+  Range CA). The database is re-read whenever its modification time or size
+  changes, so a revocation takes effect immediately, without waiting for a new
+  CRL. If the database cannot be read, the last loaded list stays in effect.
+  Serial numbers are compared in any form (`9a:b1:...`, `9AB1...`, with or
+  without leading zeros). The class is thread-safe
+- `RHttpServer::setRevocationList()` makes the private server refuse requests
+  made with a revoked client certificate. The request is answered with
+  `403 Forbidden` ("Client certificate is revoked") and logged with the user
+  and the certificate serial number
 
 ### Bug fixes
 

@@ -9,6 +9,7 @@
 #include <QSslServer>
 #include <QLoggingCategory>
 #include <QtConcurrentRun>
+#include <QFuture>
 #include <QMutexLocker>
 #include <QWaitCondition>
 #include <QDateTime>
@@ -231,6 +232,11 @@ void RHttpServer::setAuthTokenValidator(RAuthTokenValidator *pAuthTokenValidator
 void RHttpServer::setAccessFilter(const std::shared_ptr<const RHttpAccessFilter> &accessFilter)
 {
     this->pSslServer->setAccessFilter(accessFilter);
+}
+
+void RHttpServer::setRevocationList(const std::shared_ptr<const RTlsRevocationList> &revocationList)
+{
+    this->revocationList = revocationList;
 }
 
 void RHttpServer::start()
@@ -597,7 +603,19 @@ void RHttpServer::buildApiRoute(const QString &actionKey)
         }
         else if (this->type == RHttpServer::Private)
         {
-            userName = RTlsTrustStore::findCN(request.sslConfiguration().peerCertificate());
+            const QSslCertificate peerCertificate = request.sslConfiguration().peerCertificate();
+            userName = RTlsTrustStore::findCN(peerCertificate);
+
+            if (this->revocationList && this->revocationList->isRevoked(peerCertificate))
+            {
+                RLogger::warning("[%s] Refused request from \"%s\" (%s): client certificate (serial %s) is revoked.\n",
+                                 this->getServiceName().toUtf8().constData(),
+                                 userName.toUtf8().constData(),
+                                 request.remoteAddress().toString().toUtf8().constData(),
+                                 peerCertificate.serialNumber().constData());
+                return QtFuture::makeReadyValueFuture(QHttpServerResponse("Client certificate is revoked",
+                                                                          QHttpServerResponse::StatusCode::Forbidden));
+            }
         }
 
         QString fromAddress = QString("%1:%2").arg(request.remoteAddress().toString(),QString::number(request.remotePort()));

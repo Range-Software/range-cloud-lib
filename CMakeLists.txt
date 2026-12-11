@@ -43,6 +43,7 @@ qt_add_library(range-cloud-lib
         src/rcl_software_manager.cpp
         src/rcl_software_manager_settings.cpp
         src/rcl_tls_key_store.cpp
+        src/rcl_tls_revocation_list.cpp
         src/rcl_tls_trust_store.cpp
         src/rcl_user_info.cpp
         include/rcl_access_mode.h
@@ -87,6 +88,7 @@ qt_add_library(range-cloud-lib
         include/rcl_software_manager.h
         include/rcl_software_manager_settings.h
         include/rcl_tls_key_store.h
+        include/rcl_tls_revocation_list.h
         include/rcl_tls_trust_store.h
         include/rcl_user_info.h
 )
