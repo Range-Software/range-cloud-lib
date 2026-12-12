@@ -253,6 +253,11 @@ class RCloudAction
                 static const QString key;
                 static const QString description;
             };
+            struct ReportRemove
+            {
+                static const QString key;
+                static const QString description;
+            };
             struct AIQuery
             {
                 static const QString key;

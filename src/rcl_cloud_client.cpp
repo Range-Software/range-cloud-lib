@@ -259,6 +259,12 @@ RToolTask *RCloudClient::requestReportDownload(const QUuid &reportId, const QJso
     R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestReportDownload(new RHttpClient(this->type,this->httpClientSettings,this),reportId,filterJson,authUser,authToken)));
 }
 
+RToolTask *RCloudClient::requestReportRemove(const QUuid &reportId, const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    R_LOG_TRACE_IN;
+    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestReportRemove(new RHttpClient(this->type,this->httpClientSettings,this),reportId,filterJson,authUser,authToken)));
+}
+
 RToolTask *RCloudClient::requestAIQuery(const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser, const QString &authToken)
 {
     R_LOG_TRACE_IN;
@@ -497,6 +503,12 @@ void RCloudClient::onActionFinished(const QSharedPointer<RToolAction> &action)
         case RCloudToolAction::ReportDownload:
         {
             emit this->reportsAvailable(RCloudToolAction::processReportDownloadResponse(responseMessage.getBody()),
+                             QJsonDocument::fromJson(responseMessage.getBody()).object()["truncated"].toBool());
+            break;
+        }
+        case RCloudToolAction::ReportRemove:
+        {
+            emit this->reportsRemoved(RCloudToolAction::processReportRemoveResponse(responseMessage.getBody()),
                              QJsonDocument::fromJson(responseMessage.getBody()).object()["truncated"].toBool());
             break;
         }

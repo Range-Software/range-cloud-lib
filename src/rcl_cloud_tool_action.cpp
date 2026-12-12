@@ -1,3 +1,4 @@
+#include <QJsonArray>
 #include <QJsonDocument>
 
 #include <rbl_error.h>
@@ -134,6 +135,7 @@ void RCloudToolAction::perform()
         case FileAudit:
         case ListReports:
         case ReportDownload:
+        case ReportRemove:
         {
             if (this->httpClient)
             {
@@ -800,6 +802,25 @@ QSharedPointer<RCloudToolAction> RCloudToolAction::requestReportDownload(RHttpCl
 QList<RReportInfo> RCloudToolAction::processReportDownloadResponse(const QByteArray &data)
 {
     return RReportInfo::listFromJson(QJsonDocument::fromJson(data).object());
+}
+
+QSharedPointer<RCloudToolAction> RCloudToolAction::requestReportRemove(RHttpClient *httpClient, const QUuid &reportId, const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    RCloudToolAction *toolAction = new RCloudToolAction(ReportRemove,httpClient);
+    QByteArray data = filterJson.isEmpty() ? QByteArray() : QJsonDocument(filterJson).toJson(QJsonDocument::Compact);
+    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::ReportRemove::key,QString(),reportId,data));
+    return QSharedPointer<RCloudToolAction>(toolAction);
+}
+
+QList<QUuid> RCloudToolAction::processReportRemoveResponse(const QByteArray &data)
+{
+    QList<QUuid> reportIds;
+    const QJsonArray removedArray = QJsonDocument::fromJson(data).object()["removed"].toArray();
+    for (const QJsonValue &value : removedArray)
+    {
+        reportIds.append(QUuid(value.toString()));
+    }
+    return reportIds;
 }
 
 QSharedPointer<RCloudToolAction> RCloudToolAction::requestAIQuery(RHttpClient *httpClient, const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser, const QString &authToken)

@@ -71,6 +71,7 @@ class RCloudToolAction : public RToolAction
             FileAudit,
             ListReports,
             ReportDownload,
+            ReportRemove,
             NTypes
         };
 
@@ -345,6 +346,13 @@ class RCloudToolAction : public RToolAction
 
         //! Process report download response.
         static QList<RReportInfo> processReportDownloadResponse(const QByteArray &data);
+
+        //! Set action report remove.
+        //! Either single report is removed by ID or multiple reports by filter Json (see requestListReports).
+        static QSharedPointer<RCloudToolAction> requestReportRemove(RHttpClient *httpClient, const QUuid &reportId, const QJsonObject &filterJson, const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Process report remove response. Returns IDs of removed reports.
+        static QList<QUuid> processReportRemoveResponse(const QByteArray &data);
 
         //! Set action send AI query request.
         static QSharedPointer<RCloudToolAction> requestAIQuery(RHttpClient *httpClient, const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser = QString(), const QString &authToken = QString());

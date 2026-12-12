@@ -136,6 +136,9 @@ const QString RCloudAction::Action::ListReports::description = "List reports sto
 const QString RCloudAction::Action::ReportDownload::key = "report-download";
 const QString RCloudAction::Action::ReportDownload::description = "Download reports from the cloud server (requires --resource-id or --json-content filter, optional --resource-path output directory)";
 
+const QString RCloudAction::Action::ReportRemove::key = "report-remove";
+const QString RCloudAction::Action::ReportRemove::description = "Remove reports from the cloud server (requires --resource-id or --json-content filter)";
+
 const QString RCloudAction::Action::AIQuery::key = "ai-query";
 const QString RCloudAction::Action::AIQuery::description = "Submit an AI query to be answered by an external AI service";
 
@@ -291,6 +294,7 @@ QMap<QString, QString> RCloudAction::getActionMap()
     actionMap.insert(Action::ReportSubmit::key,Action::ReportSubmit::description);
     actionMap.insert(Action::ListReports::key,Action::ListReports::description);
     actionMap.insert(Action::ReportDownload::key,Action::ReportDownload::description);
+    actionMap.insert(Action::ReportRemove::key,Action::ReportRemove::description);
     actionMap.insert(Action::AIQuery::key,Action::AIQuery::description);
     actionMap.insert(Action::AIQueryResult::key,Action::AIQueryResult::description);
 

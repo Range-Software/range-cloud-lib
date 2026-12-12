@@ -145,6 +145,9 @@ class RCloudClient : public QObject
         //! Submit report download request. Use report ID for a single report or filter Json for multiple reports.
         RToolTask *requestReportDownload(const QUuid &reportId, const QJsonObject &filterJson = QJsonObject(), const QString &authUser = QString(), const QString &authToken = QString());
 
+        //! Submit report remove request. Use report ID for a single report or filter Json for multiple reports.
+        RToolTask *requestReportRemove(const QUuid &reportId, const QJsonObject &filterJson = QJsonObject(), const QString &authUser = QString(), const QString &authToken = QString());
+
         //! Submit AI query request.
         RToolTask *requestAIQuery(const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser = QString(), const QString &authToken = QString());
 
@@ -310,6 +313,9 @@ class RCloudClient : public QObject
 
         //! Downloaded reports are available. If truncated, more reports matched the filter.
         void reportsAvailable(QList<RReportInfo> reports, bool truncated);
+
+        //! Reports with given IDs were removed. If truncated, more reports matched the filter.
+        void reportsRemoved(QList<QUuid> reportIds, bool truncated);
 
         //! AI query was accepted. Response is either pending or already completed.
         void aiQueryResponseAvailable(RCloudAIQueryResponse aiQueryResponse);

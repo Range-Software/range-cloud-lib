@@ -169,6 +169,7 @@ QHttpServerRequest::Method RHttpMessage::findMethodForAction(const QString &acti
              actionKey == RCloudAction::Action::ReportSubmit::key ||
              actionKey == RCloudAction::Action::ListReports::key ||
              actionKey == RCloudAction::Action::ReportDownload::key ||
+             actionKey == RCloudAction::Action::ReportRemove::key ||
              actionKey == RCloudAction::Action::AIQuery::key ||
              actionKey == RCloudAction::Action::FileAudit::key)
     {

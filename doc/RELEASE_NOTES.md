@@ -15,6 +15,11 @@
   `RCloudToolAction::requestListReports()` / `requestReportDownload()` and the
   same requests in `RCloudClient`; results are delivered by the
   `RCloudClient::reportListAvailable()` and `reportsAvailable()` signals
+- New action `report-remove` (POST) removes reports stored on the cloud server,
+  by ID or by the same filter as `list-reports`. Added
+  `RCloudToolAction::requestReportRemove()` / `processReportRemoveResponse()` and
+  `RCloudClient::requestReportRemove()`; IDs of the removed reports are delivered
+  by the `RCloudClient::reportsRemoved()` signal
 - New class `RTlsRevocationList` holds the serial numbers of revoked
   certificates, read from an OpenSSL CA database (`index.txt`, as kept by
   Range CA). The database is re-read whenever its modification time or size

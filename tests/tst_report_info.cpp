@@ -73,6 +73,7 @@ class tst_ReportInfo : public QObject
             // Filter is sent in the request body.
             QCOMPARE(RHttpMessage::findMethodForAction(RCloudAction::Action::ListReports::key),QHttpServerRequest::Method::Post);
             QCOMPARE(RHttpMessage::findMethodForAction(RCloudAction::Action::ReportDownload::key),QHttpServerRequest::Method::Post);
+            QCOMPARE(RHttpMessage::findMethodForAction(RCloudAction::Action::ReportRemove::key),QHttpServerRequest::Method::Post);
         }
 };
 
