@@ -126,8 +126,9 @@ const QString RCloudAction::Action::ProcessUpdateAccessOwner::description = "Upd
 const QString RCloudAction::Action::ProcessUpdateAccessMode::key = "process-update-access-mode";
 const QString RCloudAction::Action::ProcessUpdateAccessMode::description = "Update process access mode on the cloud server";
 
-const QString RCloudAction::Action::SubmitReport::key = "submit-report";
-const QString RCloudAction::Action::SubmitReport::description = "Submit report to the cloud server (report text file --resource-path with optional --json-content {\"comment\": \"<text>\"}, or whole report record in --json-content)";
+const QString RCloudAction::Action::ReportSubmit::key = "report-submit";
+const QString RCloudAction::Action::ReportSubmit::formerKey = "submit-report";
+const QString RCloudAction::Action::ReportSubmit::description = "Submit report to the cloud server (report text file --resource-path with optional --json-content {\"comment\": \"<text>\"}, or whole report record in --json-content)";
 
 const QString RCloudAction::Action::ListReports::key = "list-reports";
 const QString RCloudAction::Action::ListReports::description = "List reports stored on the cloud server (optional --json-content filter)";
@@ -287,7 +288,7 @@ QMap<QString, QString> RCloudAction::getActionMap()
     actionMap.insert(Action::ListProcesses::key,Action::ListProcesses::description);
     actionMap.insert(Action::ProcessUpdateAccessOwner::key,Action::ProcessUpdateAccessOwner::description);
     actionMap.insert(Action::ProcessUpdateAccessMode::key,Action::ProcessUpdateAccessMode::description);
-    actionMap.insert(Action::SubmitReport::key,Action::SubmitReport::description);
+    actionMap.insert(Action::ReportSubmit::key,Action::ReportSubmit::description);
     actionMap.insert(Action::ListReports::key,Action::ListReports::description);
     actionMap.insert(Action::ReportDownload::key,Action::ReportDownload::description);
     actionMap.insert(Action::AIQuery::key,Action::AIQuery::description);

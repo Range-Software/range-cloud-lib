@@ -241,10 +241,10 @@ RToolTask *RCloudClient::requestProcessUpdateAccessMode(const QString &processNa
     R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestProcessUpdateAccessMode(new RHttpClient(this->type,this->httpClientSettings,this),processName,accessMode,authUser,authToken)));
 }
 
-RToolTask *RCloudClient::requestSubmitReport(const RReportRecord &reportRecord, const QString &authUser, const QString &authToken)
+RToolTask *RCloudClient::requestReportSubmit(const RReportRecord &reportRecord, const QString &authUser, const QString &authToken)
 {
     R_LOG_TRACE_IN;
-    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestSubmitReport(new RHttpClient(this->type,this->httpClientSettings,this),reportRecord,authUser,authToken)));
+    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestReportSubmit(new RHttpClient(this->type,this->httpClientSettings,this),reportRecord,authUser,authToken)));
 }
 
 RToolTask *RCloudClient::requestListReports(const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
@@ -483,9 +483,9 @@ void RCloudClient::onActionFinished(const QSharedPointer<RToolAction> &action)
             emit this->processAccessModeUpdated(RCloudToolAction::processProcessUpdateAccessModeResponse(responseMessage.getBody()));
             break;
         }
-        case RCloudToolAction::SubmitReport:
+        case RCloudToolAction::ReportSubmit:
         {
-            emit this->reportSubmitted(RCloudToolAction::processSubmitReportResponse(responseMessage.getBody()));
+            emit this->reportSubmitted(RCloudToolAction::processReportSubmitResponse(responseMessage.getBody()));
             break;
         }
         case RCloudToolAction::ListReports:

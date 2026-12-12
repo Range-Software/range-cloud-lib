@@ -112,7 +112,8 @@ class RHttpServer : public QObject
         //! Build API routes.
         void buildApiRoutes();
 
-        void buildApiRoute(const QString &actionKey);
+        //! Build API route with given name for given action.
+        void buildApiRoute(const QString &routeName, const QString &actionKey);
 
         //! Authenticate user and token.
         bool authenticateToken(const QString &user, const QString &token) const;

@@ -553,8 +553,10 @@ void RHttpServer::buildApiRoutes()
     QMap<QString,QString> actionMap = RCloudAction::getActionMap();
     for (auto iter = actionMap.cbegin(); iter != actionMap.cend(); ++iter)
     {
-        this->buildApiRoute(iter.key());
+        this->buildApiRoute(iter.key(),iter.key());
     }
+    // Older clients still use the former action name.
+    this->buildApiRoute(RCloudAction::Action::ReportSubmit::formerKey,RCloudAction::Action::ReportSubmit::key);
 
     this->pHttpServer->setMissingHandler(this->pHttpServer,[this](const QHttpServerRequest &request, QHttpServerResponder &responder)
     {
@@ -563,7 +565,7 @@ void RHttpServer::buildApiRoutes()
                       this->getServiceName().toUtf8().constData(),
                       commonName.toUtf8().constData(),
                       RHttpMessage::hideAuthToken(request.url()).toString().toUtf8().constData());
-        responder.sendResponse(QHttpServerResponse("Not found"));
+        responder.sendResponse(QHttpServerResponse("Not found",QHttpServerResponse::StatusCode::NotFound));
     });
 
     this->pHttpServer->addAfterRequestHandler(this->pHttpServer, [](const QHttpServerRequest &, QHttpServerResponse &resp)
@@ -574,9 +576,9 @@ void RHttpServer::buildApiRoutes()
     });
 }
 
-void RHttpServer::buildApiRoute(const QString &actionKey)
+void RHttpServer::buildApiRoute(const QString &routeName, const QString &actionKey)
 {
-    this->pHttpServer->route(QString("/%1/").arg(actionKey),RHttpMessage::findMethodForAction(actionKey),[=, this](const QHttpServerRequest &request)
+    this->pHttpServer->route(QString("/%1/").arg(routeName),RHttpMessage::findMethodForAction(actionKey),[=, this](const QHttpServerRequest &request)
     {
         QString resourceName(request.query().queryItemValue(RCloudAction::Resource::Name::key));
         QUuid id(request.query().queryItemValue(RCloudAction::Resource::Id::key));

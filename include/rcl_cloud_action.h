@@ -236,9 +236,11 @@ class RCloudAction
                 static const QString key;
                 static const QString description;
             };
-            struct SubmitReport
+            struct ReportSubmit
             {
                 static const QString key;
+                //! Former name of the action, still accepted by the server.
+                static const QString formerKey;
                 static const QString description;
             };
             struct ListReports

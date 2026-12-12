@@ -27,13 +27,25 @@
   `403 Forbidden` ("Client certificate is revoked") and logged with the user
   and the certificate serial number
 
+### Changed
+
+- Action `submit-report` was renamed to `report-submit`, in line with
+  `report-download`. The C++ names follow: `RCloudAction::Action::ReportSubmit`,
+  `RCloudToolAction::ReportSubmit`, `requestReportSubmit()` (was
+  `requestSubmitReport()`) and `processReportSubmitResponse()`. `RHttpServer`
+  still accepts requests to `/submit-report/` and handles them as
+  `report-submit`. Cloud servers older than 1.3.0 know only the old action name
+
 ### Removed
 
 - `RCloudClient::requestReportProcess()`, because the cloud server no longer has
-  the `process-report` process. Use `RCloudClient::requestSubmitReport()`
+  the `process-report` process. Use `RCloudClient::requestReportSubmit()`
 
 ### Bug fixes
 
+- `RHttpServer` answered requests for an unknown path, or with a wrong HTTP
+  method, with "Not found" but status `200 OK`, so clients took it for a
+  success. The status is now `404 Not Found`
 - Corrected the description of the `RCloudClient::statisticsAvailable()`
   signal, which said "File was downloaded"
 

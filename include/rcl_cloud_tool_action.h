@@ -65,7 +65,7 @@ class RCloudToolAction : public RToolAction
             ListProcesses,
             ProcessUpdateAccessOwner,
             ProcessUpdateAccessMode,
-            SubmitReport,
+            ReportSubmit,
             AIQuery,
             AIQueryResult,
             FileAudit,
@@ -326,11 +326,11 @@ class RCloudToolAction : public RToolAction
         //! Process process update access mode response.
         static RCloudProcessInfo processProcessUpdateAccessModeResponse(const QByteArray &data);
 
-        //! Set action submit report.
-        static QSharedPointer<RCloudToolAction> requestSubmitReport(RHttpClient *httpClient, const RReportRecord &reportRecord, const QString &authUser = QString(), const QString &authToken = QString());
+        //! Set action report submit.
+        static QSharedPointer<RCloudToolAction> requestReportSubmit(RHttpClient *httpClient, const RReportRecord &reportRecord, const QString &authUser = QString(), const QString &authToken = QString());
 
-        //! Process submit report response.
-        static QString processSubmitReportResponse(const QByteArray &data);
+        //! Process report submit response.
+        static QString processReportSubmitResponse(const QByteArray &data);
 
         //! Set action list reports.
         //! Filter Json may contain "from", "to" (ISO date-time), "user", "ids" and "limit".

@@ -136,8 +136,8 @@ class RCloudClient : public QObject
         //! Submit process update access mode request.
         RToolTask *requestProcessUpdateAccessMode(const QString &processName, const RAccessMode &accessMode, const QString &authUser = QString(), const QString &authToken = QString());
 
-        //! Submit submit report request.
-        RToolTask *requestSubmitReport(const RReportRecord &reportRecord, const QString &authUser = QString(), const QString &authToken = QString());
+        //! Submit report submit request.
+        RToolTask *requestReportSubmit(const RReportRecord &reportRecord, const QString &authUser = QString(), const QString &authToken = QString());
 
         //! Submit list reports request.
         RToolTask *requestListReports(const QJsonObject &filterJson = QJsonObject(), const QString &authUser = QString(), const QString &authToken = QString());

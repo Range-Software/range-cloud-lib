@@ -128,7 +128,7 @@ void RCloudToolAction::perform()
         case ListProcesses:
         case ProcessUpdateAccessOwner:
         case ProcessUpdateAccessMode:
-        case SubmitReport:
+        case ReportSubmit:
         case AIQuery:
         case AIQueryResult:
         case FileAudit:
@@ -764,14 +764,14 @@ RCloudProcessInfo RCloudToolAction::processProcessUpdateAccessModeResponse(const
     return RCloudProcessInfo::fromJson(QJsonDocument::fromJson(data).object());
 }
 
-QSharedPointer<RCloudToolAction> RCloudToolAction::requestSubmitReport(RHttpClient *httpClient, const RReportRecord &reportRecord, const QString &authUser, const QString &authToken)
+QSharedPointer<RCloudToolAction> RCloudToolAction::requestReportSubmit(RHttpClient *httpClient, const RReportRecord &reportRecord, const QString &authUser, const QString &authToken)
 {
-    RCloudToolAction *toolAction = new RCloudToolAction(SubmitReport,httpClient);
-    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::SubmitReport::key,QString(),QUuid(),QJsonDocument(reportRecord.toJson()).toJson()));
+    RCloudToolAction *toolAction = new RCloudToolAction(ReportSubmit,httpClient);
+    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::ReportSubmit::key,QString(),QUuid(),QJsonDocument(reportRecord.toJson()).toJson()));
     return QSharedPointer<RCloudToolAction>(toolAction);
 }
 
-QString RCloudToolAction::processSubmitReportResponse(const QByteArray &data)
+QString RCloudToolAction::processReportSubmitResponse(const QByteArray &data)
 {
     return data;
 }
