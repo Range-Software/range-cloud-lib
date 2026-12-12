@@ -132,6 +132,8 @@ void RCloudToolAction::perform()
         case AIQuery:
         case AIQueryResult:
         case FileAudit:
+        case ListReports:
+        case ReportDownload:
         {
             if (this->httpClient)
             {
@@ -772,6 +774,32 @@ QSharedPointer<RCloudToolAction> RCloudToolAction::requestSubmitReport(RHttpClie
 QString RCloudToolAction::processSubmitReportResponse(const QByteArray &data)
 {
     return data;
+}
+
+QSharedPointer<RCloudToolAction> RCloudToolAction::requestListReports(RHttpClient *httpClient, const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    RCloudToolAction *toolAction = new RCloudToolAction(ListReports,httpClient);
+    QByteArray data = filterJson.isEmpty() ? QByteArray() : QJsonDocument(filterJson).toJson(QJsonDocument::Compact);
+    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::ListReports::key,QString(),QUuid(),data));
+    return QSharedPointer<RCloudToolAction>(toolAction);
+}
+
+QList<RReportInfo> RCloudToolAction::processListReportsResponse(const QByteArray &data)
+{
+    return RReportInfo::listFromJson(QJsonDocument::fromJson(data).object());
+}
+
+QSharedPointer<RCloudToolAction> RCloudToolAction::requestReportDownload(RHttpClient *httpClient, const QUuid &reportId, const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    RCloudToolAction *toolAction = new RCloudToolAction(ReportDownload,httpClient);
+    QByteArray data = filterJson.isEmpty() ? QByteArray() : QJsonDocument(filterJson).toJson(QJsonDocument::Compact);
+    toolAction->input.setValue<RCloudAction>(RCloudAction(QUuid::createUuid(),authUser,authToken,RCloudAction::Action::ReportDownload::key,QString(),reportId,data));
+    return QSharedPointer<RCloudToolAction>(toolAction);
+}
+
+QList<RReportInfo> RCloudToolAction::processReportDownloadResponse(const QByteArray &data)
+{
+    return RReportInfo::listFromJson(QJsonDocument::fromJson(data).object());
 }
 
 QSharedPointer<RCloudToolAction> RCloudToolAction::requestAIQuery(RHttpClient *httpClient, const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser, const QString &authToken)

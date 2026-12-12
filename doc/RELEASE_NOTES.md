@@ -9,6 +9,12 @@
   `limit`. Added `RCloudToolAction::requestFileAudit()` /
   `processFileAuditResponse()` and `RCloudClient::requestFileAudit()`; results
   are delivered by the `RCloudClient::fileAuditAvailable()` signal
+- New actions `list-reports` and `report-download` (both POST) return reports
+  stored on the cloud server. New class `RReportInfo` holds a report ID, user,
+  address, time of receipt and the `RReportRecord`. Added
+  `RCloudToolAction::requestListReports()` / `requestReportDownload()` and the
+  same requests in `RCloudClient`; results are delivered by the
+  `RCloudClient::reportListAvailable()` and `reportsAvailable()` signals
 - New class `RTlsRevocationList` holds the serial numbers of revoked
   certificates, read from an OpenSSL CA database (`index.txt`, as kept by
   Range CA). The database is re-read whenever its modification time or size
@@ -20,6 +26,11 @@
   made with a revoked client certificate. The request is answered with
   `403 Forbidden` ("Client certificate is revoked") and logged with the user
   and the certificate serial number
+
+### Removed
+
+- `RCloudClient::requestReportProcess()`, because the cloud server no longer has
+  the `process-report` process. Use `RCloudClient::requestSubmitReport()`
 
 ### Bug fixes
 

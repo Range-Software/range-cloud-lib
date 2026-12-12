@@ -39,6 +39,7 @@ qt_add_library(range-cloud-lib
         src/rcl_open_ssl_tool.cpp
         src/rcl_open_ssl_tool_settings.cpp
         src/rcl_pkcs.cpp
+        src/rcl_report_info.cpp
         src/rcl_report_record.cpp
         src/rcl_software_manager.cpp
         src/rcl_software_manager_settings.cpp
@@ -84,6 +85,7 @@ qt_add_library(range-cloud-lib
         include/rcl_open_ssl_tool.h
         include/rcl_pkcs.h
         include/rcl_open_ssl_tool_settings.h
+        include/rcl_report_info.h
         include/rcl_report_record.h
         include/rcl_software_manager.h
         include/rcl_software_manager_settings.h

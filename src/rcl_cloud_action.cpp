@@ -127,7 +127,13 @@ const QString RCloudAction::Action::ProcessUpdateAccessMode::key = "process-upda
 const QString RCloudAction::Action::ProcessUpdateAccessMode::description = "Update process access mode on the cloud server";
 
 const QString RCloudAction::Action::SubmitReport::key = "submit-report";
-const QString RCloudAction::Action::SubmitReport::description = "Submit report to the cloud server";
+const QString RCloudAction::Action::SubmitReport::description = "Submit report to the cloud server (report text file --resource-path with optional --json-content {\"comment\": \"<text>\"}, or whole report record in --json-content)";
+
+const QString RCloudAction::Action::ListReports::key = "list-reports";
+const QString RCloudAction::Action::ListReports::description = "List reports stored on the cloud server (optional --json-content filter)";
+
+const QString RCloudAction::Action::ReportDownload::key = "report-download";
+const QString RCloudAction::Action::ReportDownload::description = "Download reports from the cloud server (requires --resource-id or --json-content filter, optional --resource-path output directory)";
 
 const QString RCloudAction::Action::AIQuery::key = "ai-query";
 const QString RCloudAction::Action::AIQuery::description = "Submit an AI query to be answered by an external AI service";
@@ -282,6 +288,8 @@ QMap<QString, QString> RCloudAction::getActionMap()
     actionMap.insert(Action::ProcessUpdateAccessOwner::key,Action::ProcessUpdateAccessOwner::description);
     actionMap.insert(Action::ProcessUpdateAccessMode::key,Action::ProcessUpdateAccessMode::description);
     actionMap.insert(Action::SubmitReport::key,Action::SubmitReport::description);
+    actionMap.insert(Action::ListReports::key,Action::ListReports::description);
+    actionMap.insert(Action::ReportDownload::key,Action::ReportDownload::description);
     actionMap.insert(Action::AIQuery::key,Action::AIQuery::description);
     actionMap.insert(Action::AIQueryResult::key,Action::AIQueryResult::description);
 

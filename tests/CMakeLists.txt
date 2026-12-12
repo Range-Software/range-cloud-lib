@@ -15,6 +15,7 @@ set(range_cloud_lib_tests
     tst_http_client
     tst_http_access_filter
     tst_http_message
+    tst_report_info
     tst_tls_revocation_list
 )
 

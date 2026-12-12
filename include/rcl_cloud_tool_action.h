@@ -16,6 +16,7 @@
 #include "rcl_cloud_ai_query_response.h"
 #include "rcl_cloud_process_info.h"
 #include "rcl_cloud_process_request.h"
+#include "rcl_report_info.h"
 #include "rcl_report_record.h"
 #include "rcl_user_info.h"
 #include "rcl_group_info.h"
@@ -68,6 +69,8 @@ class RCloudToolAction : public RToolAction
             AIQuery,
             AIQueryResult,
             FileAudit,
+            ListReports,
+            ReportDownload,
             NTypes
         };
 
@@ -328,6 +331,20 @@ class RCloudToolAction : public RToolAction
 
         //! Process submit report response.
         static QString processSubmitReportResponse(const QByteArray &data);
+
+        //! Set action list reports.
+        //! Filter Json may contain "from", "to" (ISO date-time), "user", "ids" and "limit".
+        static QSharedPointer<RCloudToolAction> requestListReports(RHttpClient *httpClient, const QJsonObject &filterJson, const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Process list reports response. Reports hold only summary information.
+        static QList<RReportInfo> processListReportsResponse(const QByteArray &data);
+
+        //! Set action report download.
+        //! Either single report is requested by ID or multiple reports by filter Json (see requestListReports).
+        static QSharedPointer<RCloudToolAction> requestReportDownload(RHttpClient *httpClient, const QUuid &reportId, const QJsonObject &filterJson, const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Process report download response.
+        static QList<RReportInfo> processReportDownloadResponse(const QByteArray &data);
 
         //! Set action send AI query request.
         static QSharedPointer<RCloudToolAction> requestAIQuery(RHttpClient *httpClient, const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser = QString(), const QString &authToken = QString());

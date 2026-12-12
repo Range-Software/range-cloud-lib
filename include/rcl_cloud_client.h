@@ -40,9 +40,6 @@ class RCloudClient : public QObject
         //! Submit CSR request.
         RToolTask *requestCsrProcess(const QByteArray &csrBase64, const QString &authUser = QString(), const QString &authToken = QString());
 
-        //! Submit report request.
-        RToolTask *requestReportProcess(const QByteArray &reportBase64, const QString &authUser = QString(), const QString &authToken = QString());
-
         //! Submit process request.
         RToolTask *requestProcess(const RCloudProcessRequest &processRequest, const QString &authUser = QString(), const QString &authToken = QString());
 
@@ -141,6 +138,12 @@ class RCloudClient : public QObject
 
         //! Submit submit report request.
         RToolTask *requestSubmitReport(const RReportRecord &reportRecord, const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Submit list reports request.
+        RToolTask *requestListReports(const QJsonObject &filterJson = QJsonObject(), const QString &authUser = QString(), const QString &authToken = QString());
+
+        //! Submit report download request. Use report ID for a single report or filter Json for multiple reports.
+        RToolTask *requestReportDownload(const QUuid &reportId, const QJsonObject &filterJson = QJsonObject(), const QString &authUser = QString(), const QString &authToken = QString());
 
         //! Submit AI query request.
         RToolTask *requestAIQuery(const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser = QString(), const QString &authToken = QString());
@@ -301,6 +304,12 @@ class RCloudClient : public QObject
 
         //! Report was submitted.
         void reportSubmitted(QString response);
+
+        //! Report list is available (summary only). If truncated, more reports matched the filter.
+        void reportListAvailable(QList<RReportInfo> reports, bool truncated);
+
+        //! Downloaded reports are available. If truncated, more reports matched the filter.
+        void reportsAvailable(QList<RReportInfo> reports, bool truncated);
 
         //! AI query was accepted. Response is either pending or already completed.
         void aiQueryResponseAvailable(RCloudAIQueryResponse aiQueryResponse);

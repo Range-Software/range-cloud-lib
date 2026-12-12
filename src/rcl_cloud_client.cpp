@@ -49,19 +49,6 @@ RToolTask *RCloudClient::requestCsrProcess(const QByteArray &csrBase64, const QS
     R_LOG_TRACE_RETURN(this->requestProcess(processRequest,authUser,authToken));
 }
 
-RToolTask *RCloudClient::requestReportProcess(const QByteArray &reportBase64, const QString &authUser, const QString &authToken)
-{
-    R_LOG_TRACE_IN;
-    QMap<QString,QString> argumentValues;
-    argumentValues.insert("report-content-base64",reportBase64);
-
-    RCloudProcessRequest processRequest;
-    processRequest.setName("process-report");
-    processRequest.setArgumentValues(argumentValues);
-
-    R_LOG_TRACE_RETURN(this->requestProcess(processRequest,authUser,authToken));
-}
-
 RToolTask *RCloudClient::requestProcess(const RCloudProcessRequest &processRequest, const QString &authUser, const QString &authToken)
 {
     R_LOG_TRACE_IN;
@@ -258,6 +245,18 @@ RToolTask *RCloudClient::requestSubmitReport(const RReportRecord &reportRecord, 
 {
     R_LOG_TRACE_IN;
     R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestSubmitReport(new RHttpClient(this->type,this->httpClientSettings,this),reportRecord,authUser,authToken)));
+}
+
+RToolTask *RCloudClient::requestListReports(const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    R_LOG_TRACE_IN;
+    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestListReports(new RHttpClient(this->type,this->httpClientSettings,this),filterJson,authUser,authToken)));
+}
+
+RToolTask *RCloudClient::requestReportDownload(const QUuid &reportId, const QJsonObject &filterJson, const QString &authUser, const QString &authToken)
+{
+    R_LOG_TRACE_IN;
+    R_LOG_TRACE_RETURN(this->submitAction(RCloudToolAction::requestReportDownload(new RHttpClient(this->type,this->httpClientSettings,this),reportId,filterJson,authUser,authToken)));
 }
 
 RToolTask *RCloudClient::requestAIQuery(const RCloudAIQueryRequest &aiQueryRequest, const QString &authUser, const QString &authToken)
@@ -466,11 +465,6 @@ void RCloudClient::onActionFinished(const QSharedPointer<RToolAction> &action)
                 QByteArray certificateContent = QByteArray::fromBase64(processResponse.getResponseMessage().toUtf8());
                 emit this->signedCertificateAvailable(QSslCertificate(certificateContent));
             }
-            // else if (processResponse.getProcessRequest().getName() == "process-report")
-            // {
-            //     QByteArray certificateContent = QByteArray::fromBase64(processResponse.getResponseMessage().toUtf8());
-            //     emit this->signedCertificateAvailable(QSslCertificate(certificateContent));
-            // }
             emit this->processFinished(processResponse.getResponseMessage());
             break;
         }
@@ -492,6 +486,18 @@ void RCloudClient::onActionFinished(const QSharedPointer<RToolAction> &action)
         case RCloudToolAction::SubmitReport:
         {
             emit this->reportSubmitted(RCloudToolAction::processSubmitReportResponse(responseMessage.getBody()));
+            break;
+        }
+        case RCloudToolAction::ListReports:
+        {
+            emit this->reportListAvailable(RCloudToolAction::processListReportsResponse(responseMessage.getBody()),
+                             QJsonDocument::fromJson(responseMessage.getBody()).object()["truncated"].toBool());
+            break;
+        }
+        case RCloudToolAction::ReportDownload:
+        {
+            emit this->reportsAvailable(RCloudToolAction::processReportDownloadResponse(responseMessage.getBody()),
+                             QJsonDocument::fromJson(responseMessage.getBody()).object()["truncated"].toBool());
             break;
         }
         case RCloudToolAction::AIQuery:
