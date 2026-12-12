@@ -334,7 +334,7 @@ class RCloudToolAction : public RToolAction
         static QString processReportSubmitResponse(const QByteArray &data);
 
         //! Set action list reports.
-        //! Filter Json may contain "from", "to" (ISO date-time), "user", "ids" and "limit".
+        //! Filter Json may contain "from", "to" (ISO date-time), "user", "type" (see RReportRecord::typeToKey), "ids" and "limit".
         static QSharedPointer<RCloudToolAction> requestListReports(RHttpClient *httpClient, const QJsonObject &filterJson, const QString &authUser = QString(), const QString &authToken = QString());
 
         //! Process list reports response. Reports hold only summary information.

@@ -15,6 +15,7 @@ class tst_ReportInfo : public QObject
         static RReportInfo buildReportInfo()
         {
             RReportRecord record;
+            record.setType(RReportRecord::Crash);
             record.setCreationDateTime(1790000000);
             record.setReport(QString::fromUtf8("Žluťoučký kůň\nsecond line"));
             record.setComment(QString(500,'c'));
@@ -42,6 +43,7 @@ class tst_ReportInfo : public QObject
             QCOMPARE(out.getSize(),in.getRecord().getReport().toUtf8().size());
             QCOMPARE(out.getRecord().getReport(),in.getRecord().getReport());
             QCOMPARE(out.getRecord().getComment(),in.getRecord().getComment());
+            QCOMPARE(out.getRecord().getType(),RReportRecord::Crash);
             QCOMPARE(out.getRecord().getCreationDateTime(),in.getRecord().getCreationDateTime());
         }
 
@@ -56,8 +58,33 @@ class tst_ReportInfo : public QObject
             QCOMPARE(out.getId(),in.getId());
             QCOMPARE(out.getSize(),in.getSize());
             QCOMPARE(out.getRecord().getCreationDateTime(),in.getRecord().getCreationDateTime());
+            QCOMPARE(out.getRecord().getType(),RReportRecord::Crash);
             QVERIFY(out.getRecord().getReport().isEmpty());
             QCOMPARE(out.getRecord().getComment().size(),RReportInfo::commentPreviewLength);
+        }
+
+        void type_keys()
+        {
+            for (RReportRecord::Type type : { RReportRecord::Unknown, RReportRecord::User, RReportRecord::Crash, RReportRecord::Usage })
+            {
+                QCOMPARE(RReportRecord::typeFromKey(RReportRecord::typeToKey(type)),type);
+            }
+        }
+
+        void type_isUnknownIfNotStated()
+        {
+            // Reports of older clients have no type, newer ones may have a type not known here.
+            QCOMPARE(RReportRecord().getType(),RReportRecord::Unknown);
+
+            QJsonObject json = buildReportInfo().getRecord().toJson();
+            json.remove("type");
+            QCOMPARE(RReportRecord::fromJson(json).getType(),RReportRecord::Unknown);
+            json["type"] = "something-new";
+            QCOMPARE(RReportRecord::fromJson(json).getType(),RReportRecord::Unknown);
+
+            QJsonObject summaryJson = buildReportInfo().toSummaryJson();
+            summaryJson.remove("type");
+            QCOMPARE(RReportInfo::fromJson(summaryJson).getRecord().getType(),RReportRecord::Unknown);
         }
 
         void listFromJson()

@@ -90,8 +90,9 @@ RReportInfo RReportInfo::fromJson(const QJsonObject &json)
     }
     else
     {
-        // Summary: "created" has the same form as in the report record.
+        // Summary: "type" and "created" have the same form as in the report record.
         QJsonObject recordJson;
+        recordJson["type"] = json["type"];
         recordJson["created"] = json["created"];
         reportInfo.record = RReportRecord::fromJson(recordJson);
         reportInfo.record.setComment(json["commentPreview"].toString());
@@ -130,6 +131,7 @@ QJsonObject RReportInfo::toSummaryJson() const
 {
     QJsonObject json(this->toJson());
 
+    json["type"] = json["record"].toObject()["type"];
     json["created"] = json["record"].toObject()["created"];
     json.remove("record");
     json["size"] = this->size;

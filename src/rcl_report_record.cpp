@@ -4,6 +4,7 @@ void RReportRecord::_init(const RReportRecord *pReportRecord)
 {
     if (pReportRecord)
     {
+        this->type = pReportRecord->type;
         this->creationDateTime = pReportRecord->creationDateTime;
         this->report = pReportRecord->report;
         this->comment = pReportRecord->comment;
@@ -11,7 +12,8 @@ void RReportRecord::_init(const RReportRecord *pReportRecord)
 }
 
 RReportRecord::RReportRecord()
-    : creationDateTime{QDateTime::currentSecsSinceEpoch()}
+    : type{Unknown}
+    , creationDateTime{QDateTime::currentSecsSinceEpoch()}
 {
     this->_init();
 }
@@ -25,6 +27,16 @@ RReportRecord &RReportRecord::operator =(const RReportRecord &reportRecord)
 {
     this->_init(&reportRecord);
     return (*this);
+}
+
+RReportRecord::Type RReportRecord::getType() const
+{
+    return this->type;
+}
+
+void RReportRecord::setType(Type type)
+{
+    this->type = type;
 }
 
 qint64 RReportRecord::getCreationDateTime() const
@@ -57,6 +69,29 @@ void RReportRecord::setComment(const QString &comment)
     this->comment = comment;
 }
 
+QString RReportRecord::typeToKey(Type type)
+{
+    switch (type)
+    {
+        case User:  return QStringLiteral("user");
+        case Crash: return QStringLiteral("crash");
+        case Usage: return QStringLiteral("usage");
+        default:    return QStringLiteral("unknown");
+    }
+}
+
+RReportRecord::Type RReportRecord::typeFromKey(const QString &key)
+{
+    for (Type type : { User, Crash, Usage })
+    {
+        if (key == RReportRecord::typeToKey(type))
+        {
+            return type;
+        }
+    }
+    return Unknown;
+}
+
 QString RReportRecord::toString(const char delimiter) const
 {
     QString infoString;
@@ -72,6 +107,10 @@ RReportRecord RReportRecord::fromJson(const QJsonObject &json)
 {
     RReportRecord reportRecord;
 
+    if (const QJsonValue &v = json["type"]; v.isString())
+    {
+        reportRecord.type = RReportRecord::typeFromKey(v.toString());
+    }
     if (const QJsonValue &v = json["created"]; v.isString())
     {
         reportRecord.creationDateTime = QDateTime::fromString(v.toString()).toSecsSinceEpoch();
@@ -92,6 +131,7 @@ QJsonObject RReportRecord::toJson() const
 {
     QJsonObject json;
 
+    json["type"] = RReportRecord::typeToKey(this->type);
     json["created"] = QDateTime::fromSecsSinceEpoch(this->creationDateTime).toString();
     json["report"] = QString(this->report.toUtf8().toBase64());
     json["comment"] = QString(this->comment.toUtf8().toBase64());

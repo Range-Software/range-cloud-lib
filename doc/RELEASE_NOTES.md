@@ -20,6 +20,11 @@
   `RCloudToolAction::requestReportRemove()` / `processReportRemoveResponse()` and
   `RCloudClient::requestReportRemove()`; IDs of the removed reports are delivered
   by the `RCloudClient::reportsRemoved()` signal
+- `RReportRecord` holds a report type - `User`, `Crash`, `Usage` or `Unknown` -
+  carried as `type` (`user`, `crash`, `usage`, `unknown`) in the report record
+  and in the report summary. It can be used as `type` in the report filter too.
+  Reports without a type, or with one not known to this version, are `Unknown`.
+  The type is stated by the sender, so it must not be taken for a proof of origin
 - New class `RTlsRevocationList` holds the serial numbers of revoked
   certificates, read from an OpenSSL CA database (`index.txt`, as kept by
   Range CA). The database is re-read whenever its modification time or size
