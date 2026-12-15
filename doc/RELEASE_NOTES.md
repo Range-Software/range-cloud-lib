@@ -1,63 +1,74 @@
 ## Version 1.5.0
 
+### Compatibility
+
+- Action `submit-report` is renamed to `report-submit`, in line with `report-download`.
+  `RHttpServer` still accepts requests to `/submit-report/`, but cloud servers older than
+  1.3.0 know only the old name. The C++ names follow:
+  - `RCloudAction::Action::ReportSubmit` and `RCloudToolAction::ReportSubmit`
+  - `requestReportSubmit()` (was `requestSubmitReport()`) and
+    `processReportSubmitResponse()`
+- `RCloudClient::requestReportProcess()` is removed, because the cloud server no longer
+  has the `process-report` process. Use `RCloudClient::requestReportSubmit()`
+
+### Highlights
+
+- **Report management** - list, download and remove reports stored on the cloud server
+- **File audit** - history of who uploaded, downloaded, updated or removed which file
+- **Certificate revocation** - the private server refuses revoked client certificates
+
 ### Improvements
 
-- New action `file-audit` (POST) returns the history of file store operations
-  (who uploaded, downloaded, updated or removed which file). Optional
-  `resource-id` and `resource-name` filter by file id and user name; the body
-  may hold a Json object with `from`, `to` (ISO 8601 date-time), `action` and
-  `limit`. Added `RCloudToolAction::requestFileAudit()` /
-  `processFileAuditResponse()` and `RCloudClient::requestFileAudit()`; results
-  are delivered by the `RCloudClient::fileAuditAvailable()` signal
-- New actions `list-reports` and `report-download` (both POST) return reports
-  stored on the cloud server. New class `RReportInfo` holds a report ID, user,
-  address, time of receipt and the `RReportRecord`. Added
-  `RCloudToolAction::requestListReports()` / `requestReportDownload()` and the
-  same requests in `RCloudClient`; results are delivered by the
-  `RCloudClient::reportListAvailable()` and `reportsAvailable()` signals
-- New action `report-remove` (POST) removes reports stored on the cloud server,
-  by ID or by the same filter as `list-reports`. Added
-  `RCloudToolAction::requestReportRemove()` / `processReportRemoveResponse()` and
-  `RCloudClient::requestReportRemove()`; IDs of the removed reports are delivered
-  by the `RCloudClient::reportsRemoved()` signal
-- `RReportRecord` holds a report type - `User`, `Crash`, `Usage` or `Unknown` -
-  carried as `type` (`user`, `crash`, `usage`, `unknown`) in the report record
-  and in the report summary. It can be used as `type` in the report filter too.
-  Reports without a type, or with one not known to this version, are `Unknown`.
-  The type is stated by the sender, so it must not be taken for a proof of origin
-- New class `RTlsRevocationList` holds the serial numbers of revoked
-  certificates, read from an OpenSSL CA database (`index.txt`, as kept by
-  Range CA). The database is re-read whenever its modification time or size
-  changes, so a revocation takes effect immediately, without waiting for a new
-  CRL. If the database cannot be read, the last loaded list stays in effect.
-  Serial numbers are compared in any form (`9a:b1:...`, `9AB1...`, with or
-  without leading zeros). The class is thread-safe
-- `RHttpServer::setRevocationList()` makes the private server refuse requests
-  made with a revoked client certificate. The request is answered with
-  `403 Forbidden` ("Client certificate is revoked") and logged with the user
-  and the certificate serial number
+#### Reports
 
-### Changed
+- New actions `list-reports` and `report-download` (both POST) return reports stored on
+  the cloud server:
+  - new class `RReportInfo` holds a report ID, user, address, time of receipt and the
+    `RReportRecord`
+  - added `requestListReports()` and `requestReportDownload()` to `RCloudToolAction` and
+    `RCloudClient`. Results are delivered by the `RCloudClient::reportListAvailable()`
+    and `reportsAvailable()` signals
+- New action `report-remove` (POST) removes reports by ID or by the same filter as
+  `list-reports`. Added `RCloudToolAction::requestReportRemove()` /
+  `processReportRemoveResponse()` and `RCloudClient::requestReportRemove()`. IDs of the
+  removed reports are delivered by the `RCloudClient::reportsRemoved()` signal
+- `RReportRecord` holds a report type - `User`, `Crash`, `Usage` or `Unknown`:
+  - it is carried as `type` (`user`, `crash`, `usage`, `unknown`) in the report record and
+    summary, and can be used in the report filter
+  - reports without a type, or with one not known to this version, are `Unknown`
+  - the type is stated by the sender, so it must not be taken for a proof of origin
 
-- Action `submit-report` was renamed to `report-submit`, in line with
-  `report-download`. The C++ names follow: `RCloudAction::Action::ReportSubmit`,
-  `RCloudToolAction::ReportSubmit`, `requestReportSubmit()` (was
-  `requestSubmitReport()`) and `processReportSubmitResponse()`. `RHttpServer`
-  still accepts requests to `/submit-report/` and handles them as
-  `report-submit`. Cloud servers older than 1.3.0 know only the old action name
+#### File audit
 
-### Removed
+- New action `file-audit` (POST) returns the history of file store operations:
+  - optional `resource-id` and `resource-name` filter by file ID and user name. The body
+    may hold a Json object with `from`, `to` (ISO 8601 date-time), `action` and `limit`
+  - added `RCloudToolAction::requestFileAudit()` / `processFileAuditResponse()` and
+    `RCloudClient::requestFileAudit()`. Results are delivered by the
+    `RCloudClient::fileAuditAvailable()` signal
 
-- `RCloudClient::requestReportProcess()`, because the cloud server no longer has
-  the `process-report` process. Use `RCloudClient::requestReportSubmit()`
+#### Certificate revocation
+
+- New thread-safe class `RTlsRevocationList` holds the serial numbers of revoked
+  certificates, read from an OpenSSL CA database (`index.txt`, as kept by Range CA):
+  - the database is re-read whenever its modification time or size changes, so a
+    revocation takes effect without waiting for a new CRL. If it cannot be read, the last
+    loaded list stays in effect
+  - serial numbers are compared in any form (`9a:b1:...`, `9AB1...`, with or without
+    leading zeros)
+- `RHttpServer::setRevocationList()` makes the private server answer requests made with a
+  revoked client certificate with `403 Forbidden` ("Client certificate is revoked"). They
+  are logged with the user and the certificate serial number
 
 ### Bug fixes
 
-- `RHttpServer` answered requests for an unknown path, or with a wrong HTTP
-  method, with "Not found" but status `200 OK`, so clients took it for a
-  success. The status is now `404 Not Found`
-- Corrected the description of the `RCloudClient::statisticsAvailable()`
-  signal, which said "File was downloaded"
+- `RHttpServer` answered requests for an unknown path, or with a wrong HTTP method, with
+  "Not found" but status `200 OK`, so clients took it for a success. The status is now
+  `404 Not Found`
+- Corrected the description of the `RCloudClient::statisticsAvailable()` signal, which
+  said "File was downloaded"
+
+---
 
 ## Version 1.4.1
 
